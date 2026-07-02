@@ -1,0 +1,151 @@
+---
+import Base from '../../layouts/Base.astro';
+import SchedaCard from '../../components/SchedaCard.astro';
+import { getSchede } from '../../lib/db';
+import { TAXONOMY } from '../../lib/schemas';
+import { CATEGORY_LABEL, ORIGIN_LABEL, FORMAT_LABEL } from '../../lib/format';
+
+const schede = await getSchede();
+
+// Solo i valori realmente presenti diventano filtri
+const presenti = {
+  category: TAXONOMY.category.filter((c) => schede.some((s) => s.category === c)),
+  origin_type: TAXONOMY.origin_type.filter((o) => schede.some((s) => s.origin_type === o)),
+  format: TAXONOMY.format.filter((f) => schede.some((s) => s.format === f)),
+};
+---
+
+<Base
+  title="Database"
+  description="Tutte le bevande NoLo catalogate da Nolo Hub: schede tecniche con shelf life, body compensation, fonte dei dati e voto da degustazione umana."
+>
+  <div class="bg-ink db">
+    <section class="section">
+      <div class="wrap">
+        <p class="kick">Database</p>
+        <h1 class="t-xl">
+          I confini di un universo,<br />una scheda alla volta.
+        </h1>
+        <p class="lead intro">
+          Il database mette in relazione ciò che sembra lontano: un pét-nat
+          di tè e una kombucha, un proxy e un dealcolato. Tre assi — categoria,
+          origine, formato — e i campi che altrove mancano.
+        </p>
+
+        <!-- Filtri: tre assi ortogonali -->
+        <form id="filtri" class="filtri" aria-label="Filtri database">
+          <fieldset>
+            <legend class="mono">Categoria</legend>
+            <select class="mono" name="category" id="f-category">
+              <option value="">Tutte</option>
+              {presenti.category.map((c) => (
+                <option value={c}>{CATEGORY_LABEL[c]}</option>
+              ))}
+            </select>
+          </fieldset>
+          <fieldset>
+            <legend class="mono">Origine</legend>
+            <select class="mono" name="origin" id="f-origin">
+              <option value="">Tutte</option>
+              {presenti.origin_type.map((o) => (
+                <option value={o}>{ORIGIN_LABEL[o]}</option>
+              ))}
+            </select>
+          </fieldset>
+          <fieldset>
+            <legend class="mono">Formato</legend>
+            <select class="mono" name="format" id="f-format">
+              <option value="">Tutti</option>
+              {presenti.format.map((f) => (
+                <option value={f}>{FORMAT_LABEL[f]}</option>
+              ))}
+            </select>
+          </fieldset>
+          <p class="mono conteggio" id="conteggio" role="status" aria-live="polite">
+            {schede.length} schede
+          </p>
+        </form>
+
+        <div class="grid" id="grid">
+          {schede.map((s) => <SchedaCard scheda={s} />)}
+        </div>
+        <p class="mono vuoto" id="vuoto" hidden>
+          Nessuna scheda corrisponde ai filtri selezionati.
+        </p>
+      </div>
+    </section>
+  </div>
+</Base>
+
+<script>
+  const selects = {
+    category: document.getElementById('f-category') as HTMLSelectElement,
+    origin: document.getElementById('f-origin') as HTMLSelectElement,
+    format: document.getElementById('f-format') as HTMLSelectElement,
+  };
+  const cards = Array.from(
+    document.querySelectorAll<HTMLElement>('#grid .scheda-card'),
+  );
+  const conteggio = document.getElementById('conteggio');
+  const vuoto = document.getElementById('vuoto');
+
+  function applica() {
+    let visibili = 0;
+    for (const card of cards) {
+      const ok =
+        (!selects.category.value || card.dataset.category === selects.category.value) &&
+        (!selects.origin.value || card.dataset.origin === selects.origin.value) &&
+        (!selects.format.value || card.dataset.format === selects.format.value);
+      card.hidden = !ok;
+      if (ok) visibili++;
+    }
+    if (conteggio) conteggio.textContent = `${visibili} schede`;
+    if (vuoto) vuoto.hidden = visibili > 0;
+  }
+
+  Object.values(selects).forEach((s) => s?.addEventListener('change', applica));
+</script>
+
+<style>
+  .db { min-height: 100%; }
+
+  h1 { margin-block: 16px 20px; }
+  .intro { margin-bottom: 40px; opacity: 0.92; }
+
+  .filtri {
+    display: flex;
+    gap: 24px;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    padding-block: 20px;
+    border-top: 2px solid var(--nv-line-cream);
+    border-bottom: 2px solid var(--nv-line-cream);
+    margin-bottom: 36px;
+  }
+
+  fieldset { border: none; }
+  legend { font-size: 10px; opacity: 0.7; margin-bottom: 6px; }
+
+  select {
+    font-family: var(--nv-font-mono);
+    font-size: 13px;
+    padding: 9px 12px;
+    background: var(--nv-paper);
+    color: var(--nv-ink);
+    border: 2px solid var(--nv-paper);
+    border-radius: var(--nv-radius);
+    min-width: 170px;
+  }
+
+  .conteggio { margin-left: auto; color: var(--nv-orange); }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+  }
+  @media (max-width: 1000px) { .grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 680px) { .grid { grid-template-columns: 1fr; } }
+
+  .vuoto { margin-top: 24px; opacity: 0.8; }
+</style>

@@ -1,0 +1,68 @@
+---
+import type { Scheda } from '../lib/schemas';
+import { CATEGORY_LABEL, ORIGIN_LABEL, formatAbv } from '../lib/format';
+import Score from './Score.astro';
+
+interface Props {
+  scheda: Scheda;
+}
+const { scheda } = Astro.props;
+---
+
+<article
+  class="scheda-card"
+  data-category={scheda.category}
+  data-origin={scheda.origin_type}
+  data-format={scheda.format}
+>
+  <div class="head">
+    <div>
+      <p class="mono cat">{CATEGORY_LABEL[scheda.category]}</p>
+      <h3><a href={`/database/${scheda.slug}`}>{scheda.nome}</a></h3>
+      <p class="small produttore">{scheda.produttore}</p>
+    </div>
+    <Score score={scheda.score} />
+  </div>
+  <p class="small profilo">{scheda.profilo}</p>
+  <p class="mono meta">
+    {ORIGIN_LABEL[scheda.origin_type]} · {formatAbv(scheda.abv)}
+  </p>
+</article>
+
+<style>
+  .scheda-card {
+    border: var(--nv-border);
+    border-radius: var(--nv-radius);
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    height: 100%;
+  }
+  :global(.bg-ink) .scheda-card { border-color: var(--nv-line-cream); }
+
+  .head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 16px;
+  }
+
+  .cat { color: var(--nv-orange); margin-bottom: 6px; }
+
+  h3 { font-size: 22px; }
+  h3 a { text-decoration: none; }
+  h3 a:hover { color: var(--nv-orange); }
+
+  .produttore { opacity: 0.75; margin-top: 4px; }
+
+  .profilo {
+    opacity: 0.9;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .meta { margin-top: auto; opacity: 0.7; font-size: 10px; }
+</style>

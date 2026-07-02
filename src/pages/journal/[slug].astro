@@ -1,0 +1,75 @@
+---
+import Base from '../../layouts/Base.astro';
+import SchedaCard from '../../components/SchedaCard.astro';
+import { getArticoli, getSchede } from '../../lib/db';
+import { formatDate } from '../../lib/format';
+
+export async function getStaticPaths() {
+  const articoli = await getArticoli();
+  return articoli.map((articolo) => ({
+    params: { slug: articolo.slug },
+    props: { articolo },
+  }));
+}
+
+const { articolo } = Astro.props;
+const schede = await getSchede();
+const correlate = schede.filter((s) =>
+  articolo.schede_correlate.includes(s.slug),
+);
+---
+
+<Base title={articolo.titolo} description={articolo.occhiello}>
+  <article class="section">
+    <div class="wrap narrow">
+      <p class="mono data">{formatDate(articolo.published_at)}</p>
+      <h1 class="t-xl">{articolo.titolo}</h1>
+      <p class="lead occhiello">{articolo.occhiello}</p>
+      <p class="mono firma">di {articolo.autore}</p>
+      <div class="rule"></div>
+      <div class="body" set:html={articolo.body_html} />
+    </div>
+  </article>
+
+  {
+    correlate.length > 0 && (
+      <section class="section bg-ink">
+        <div class="wrap">
+          <h2 class="t-md correlate-title">Schede citate</h2>
+          <div class="correlate-grid">
+            {correlate.map((s) => (
+              <SchedaCard scheda={s} />
+            ))}
+          </div>
+        </div>
+      </section>
+    )
+  }
+</Base>
+
+<style>
+  .narrow { max-width: 760px; }
+
+  .data { color: var(--nv-orange); margin-bottom: 14px; }
+  h1 { margin-bottom: 20px; }
+  .occhiello { margin-bottom: 16px; }
+  .firma { opacity: 0.7; margin-bottom: 28px; }
+
+  .body { margin-top: 32px; }
+  .body :global(p) {
+    margin-bottom: 1.3em;
+    font-size: 18px;
+    line-height: 1.65;
+    max-width: 68ch;
+  }
+
+  .correlate-title { margin-bottom: 24px; }
+  .correlate-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+  }
+  @media (max-width: 820px) {
+    .correlate-grid { grid-template-columns: 1fr; }
+  }
+</style>

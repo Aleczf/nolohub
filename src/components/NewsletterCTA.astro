@@ -1,0 +1,100 @@
+---
+/**
+ * Form minimale: solo email. Invio via fetch verso /api/subscribe,
+ * che parla con Beehiiv lato server (la API key non tocca il client).
+ */
+---
+
+<section class="bg-teal nl">
+  <div class="wrap inner">
+    <div>
+      <p class="kick">Newsletter</p>
+      <h2 class="t-lg">Una volta a settimana.<br />Niente rumore.</h2>
+      <p class="lead">
+        Le schede e gli articoli approvati nella settimana, riuniti in
+        un'unica edizione. Nessuna promozione, nessun algoritmo.
+      </p>
+    </div>
+    <form id="nl-form" novalidate>
+      <label class="mono" for="nl-email">Indirizzo email</label>
+      <div class="row">
+        <input
+          id="nl-email"
+          name="email"
+          type="email"
+          required
+          autocomplete="email"
+          placeholder="nome@esempio.it"
+        />
+        <button class="btn" type="submit">Iscriviti</button>
+      </div>
+      <p id="nl-msg" class="mono msg" role="status" aria-live="polite"></p>
+    </form>
+  </div>
+</section>
+
+<script>
+  const form = document.getElementById('nl-form') as HTMLFormElement | null;
+  const msg = document.getElementById('nl-msg');
+
+  form?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (!msg) return;
+    const email = (new FormData(form).get('email') as string | null)?.trim();
+    if (!email || !email.includes('@')) {
+      msg.textContent = 'Inserire un indirizzo email valido.';
+      return;
+    }
+    msg.textContent = 'Invio in corso…';
+    try {
+      const res = await fetch('/api/subscribe', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email }),
+      });
+      msg.textContent = res.ok
+        ? 'Iscrizione registrata. La prossima edizione arriverà via email.'
+        : 'Iscrizione non riuscita. Riprovare tra qualche minuto.';
+      if (res.ok) form.reset();
+    } catch {
+      msg.textContent = 'Iscrizione non riuscita. Riprovare tra qualche minuto.';
+    }
+  });
+</script>
+
+<style>
+  .nl { border-top: var(--nv-border); border-bottom: var(--nv-border); }
+
+  .inner {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+    gap: 48px;
+    align-items: center;
+    padding-block: clamp(48px, 7vw, 80px);
+  }
+  @media (max-width: 820px) {
+    .inner { grid-template-columns: 1fr; gap: 28px; }
+  }
+
+  .kick { color: var(--nv-paper); opacity: 0.85; margin-bottom: 12px; }
+  h2 { margin-bottom: 16px; }
+  .lead { opacity: 0.92; }
+
+  form label { display: block; margin-bottom: 8px; font-size: 11px; opacity: 0.85; }
+
+  .row { display: flex; gap: 10px; flex-wrap: wrap; }
+
+  input {
+    flex: 1;
+    min-width: 220px;
+    font-family: var(--nv-font-mono);
+    font-size: 14px;
+    padding: 12px 14px;
+    border: 2px solid var(--nv-paper);
+    border-radius: var(--nv-radius);
+    background: var(--nv-paper);
+    color: var(--nv-ink);
+  }
+
+  .msg { margin-top: 12px; font-size: 11px; min-height: 1.4em; }
+</style>

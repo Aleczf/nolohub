@@ -1,0 +1,56 @@
+---
+import Base from '../layouts/Base.astro';
+import NewsletterCTA from '../components/NewsletterCTA.astro';
+---
+
+<Base
+  title="Newsletter"
+  description="La newsletter settimanale di Nolo Hub: schede, recensioni e articoli sul mondo NoLo, riuniti in un'unica edizione."
+>
+  <section class="section">
+    <div class="wrap">
+      <p class="kick">Newsletter</p>
+      <h1 class="t-xl">Il settore, riassunto<br />una volta a settimana.</h1>
+      <p class="lead intro">
+        Ogni edizione raccoglie le schede e gli articoli approvati nella
+        settimana: le nuove referenze entrate nel database, i voti assegnati,
+        gli approfondimenti del Journal. Chi legge la newsletter non ha
+        bisogno di controllare il sito ogni giorno.
+      </p>
+      <ul class="punti">
+        <li>Una sola email a settimana, nessuna eccezione.</li>
+        <li>Nessuna promozione commerciale: i contenuti sono gli stessi del sito.</li>
+        <li>Cancellazione in un passaggio, da ogni edizione.</li>
+      </ul>
+    </div>
+  </section>
+
+  <NewsletterCTA />
+</Base>
+
+<style>
+  h1 { margin-block: 16px 20px; }
+  .intro { margin-bottom: 28px; }
+
+  .punti {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    max-width: 62ch;
+  }
+  .punti li {
+    font-weight: 600;
+    padding-left: 24px;
+    position: relative;
+  }
+  .punti li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.42em;
+    width: 11px;
+    height: 11px;
+    background: var(--nv-orange);
+  }
+</style>

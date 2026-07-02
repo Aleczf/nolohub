@@ -1,0 +1,92 @@
+---
+import Base from '../layouts/Base.astro';
+---
+
+<Base
+  title="About"
+  description="Cos'è Nolo Hub, come lavora la redazione, come nasce il voto e come vengono impiegati i sistemi di AI a supporto."
+>
+  <section class="section">
+    <div class="wrap narrow">
+      <p class="kick">About</p>
+      <h1 class="t-xl">Il punto di riferimento editoriale del NoLo italiano.</h1>
+
+      <div class="blocco">
+        <h2 class="mono sez">Cos'è</h2>
+        <p>
+          Nolo Hub è una testata editoriale indipendente dedicata al mondo
+          no/low alcohol: vini e spiriti dealcolati, birre, proxy drinks,
+          kombucha, botanici, shrub e fermentati artigianali. Non vende
+          prodotti e non riceve compensi per le recensioni. L'obiettivo è
+          dare al settore ciò che ancora manca: un linguaggio comune, schede
+          confrontabili e un giudizio indipendente.
+        </p>
+      </div>
+
+      <div class="blocco">
+        <h2 class="mono sez">Il metodo</h2>
+        <p>
+          Ogni scheda riporta i campi che una bevanda NoLo richiede e che le
+          schede tradizionali del vino non prevedono: la shelf life — molti
+          prodotti sono vivi e vanno bevuti presto — e la body compensation,
+          ovvero come il liquido recupera corpo, calore e lunghezza in assenza
+          di alcol. La fonte di ogni dato è sempre dichiarata. Quando un dato
+          non è verificabile, la scheda lo dice: non lo inventa.
+        </p>
+      </div>
+
+      <div class="blocco">
+        <h2 class="mono sez">Il voto</h2>
+        <p>
+          Il punteggio, da 60 a 100, nasce da una degustazione condotta da
+          Alessandro Frau, sommelier AIS di terzo livello con esperienza nel
+          fine dining. È un giudizio umano per costruzione: nel sistema che
+          gestisce i contenuti non esiste alcun percorso automatico in grado
+          di generarlo o modificarlo. Le schede pubblicate prima della
+          degustazione riportano lo stato «in degustazione».
+        </p>
+      </div>
+
+      <div class="blocco trasparenza">
+        <h2 class="mono sez">Trasparenza sull'uso dell'AI</h2>
+        <p>
+          Nolo Hub impiega sistemi di intelligenza artificiale a supporto del
+          lavoro redazionale — raccolta dati, normalizzazione delle schede,
+          preparazione di bozze — in conformità all'Art. 50 dell'AI Act.
+          Ogni contenuto firmato è di responsabilità del suo autore, ogni
+          pubblicazione passa da approvazione editoriale umana e ogni
+          approvazione è registrata. Il voto non è mai generato da un sistema
+          automatico.
+        </p>
+      </div>
+
+      <div class="blocco">
+        <h2 class="mono sez">Contatti</h2>
+        <p>
+          Per segnalazioni di prodotto, campioni da degustazione e richieste
+          editoriali: <a href="mailto:redazione@nolohub.it">redazione@nolohub.it</a>.
+          I campioni ricevuti non garantiscono la pubblicazione né influenzano
+          il voto.
+        </p>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .narrow { max-width: 780px; }
+
+  h1 { margin-block: 16px 40px; }
+
+  .blocco { margin-bottom: 36px; }
+  .blocco p { font-size: 18px; line-height: 1.65; }
+  .blocco a { text-decoration-color: var(--nv-orange); text-decoration-thickness: 2px; }
+
+  .sez { color: var(--nv-orange); margin-bottom: 10px; }
+
+  .trasparenza {
+    border: var(--nv-border);
+    border-radius: var(--nv-radius);
+    padding: 24px;
+  }
+</style>

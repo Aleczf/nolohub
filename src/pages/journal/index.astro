@@ -1,0 +1,33 @@
+---
+import Base from '../../layouts/Base.astro';
+import ArticoloCard from '../../components/ArticoloCard.astro';
+import { getArticoli } from '../../lib/db';
+
+const articoli = await getArticoli();
+---
+
+<Base
+  title="Journal"
+  description="Articoli firmati, recensioni e approfondimenti sul mondo NoLo: dealcolazione, proxy drinks, fermentazioni e cultura del bere."
+>
+  <section class="section">
+    <div class="wrap">
+      <p class="kick">Journal</p>
+      <h1 class="t-xl">Articoli firmati.<br />Opinioni informate.</h1>
+      <p class="lead intro">
+        Recensioni, interviste ai produttori, approfondimenti sulle
+        fermentazioni e sul quadro normativo. Ogni pezzo porta una firma.
+      </p>
+
+      <div class="list">
+        {articoli.map((a) => <ArticoloCard articolo={a} />)}
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  h1 { margin-block: 16px 20px; }
+  .intro { margin-bottom: 48px; }
+  .list { max-width: 820px; }
+</style>

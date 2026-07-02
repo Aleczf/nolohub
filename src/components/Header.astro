@@ -1,0 +1,103 @@
+---
+const nav = [
+  { href: '/journal', label: 'Journal' },
+  { href: '/database', label: 'Database' },
+  { href: '/newsletter', label: 'Newsletter' },
+  { href: '/about', label: 'About' },
+];
+const current = Astro.url.pathname;
+---
+
+<a class="skip mono" href="#contenuto">Vai al contenuto</a>
+
+<header class="site-header">
+  <div class="wrap bar">
+    <a class="logo" href="/">
+      NOLO<span class="logo-hub">HUB</span>
+    </a>
+    <nav aria-label="Navigazione principale">
+      <ul>
+        {
+          nav.map((item) => (
+            <li>
+              <a
+                class="mono"
+                href={item.href}
+                aria-current={current.startsWith(item.href) ? 'page' : undefined}
+              >
+                {item.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+  </div>
+  <div class="ticker mono" aria-hidden="true">
+    Bere meno, bere meglio · Testata editoriale indipendente sul mondo NoLo ·
+    Ogni voto nasce da una degustazione umana
+  </div>
+</header>
+
+<style>
+  .skip {
+    position: absolute;
+    left: -9999px;
+    background: var(--nv-orange);
+    color: var(--nv-ink);
+    padding: 10px 16px;
+    z-index: 10;
+  }
+  .skip:focus { left: 12px; top: 12px; }
+
+  .site-header {
+    background: var(--nv-paper);
+    border-bottom: var(--nv-border);
+  }
+
+  .bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    padding-block: 18px;
+    flex-wrap: wrap;
+  }
+
+  .logo {
+    font-weight: 900;
+    font-size: 28px;
+    letter-spacing: -0.03em;
+    text-decoration: none;
+    line-height: 1;
+  }
+  .logo-hub { color: var(--nv-orange); }
+
+  nav ul {
+    display: flex;
+    gap: 22px;
+    list-style: none;
+    flex-wrap: wrap;
+  }
+
+  nav a {
+    text-decoration: none;
+    font-size: 13px;
+    padding-bottom: 3px;
+    border-bottom: 2px solid transparent;
+  }
+  nav a:hover,
+  nav a[aria-current='page'] {
+    border-bottom-color: var(--nv-orange);
+  }
+
+  .ticker {
+    border-top: 2px solid var(--nv-line-soft);
+    padding: 7px 0 7px var(--nv-gutter);
+    font-size: 11px;
+    opacity: 0.75;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+</style>

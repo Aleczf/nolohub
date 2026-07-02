@@ -1,0 +1,73 @@
+---
+const year = new Date().getFullYear();
+---
+
+<footer class="bg-ink">
+  <div class="wrap grid">
+    <div>
+      <p class="logo">NOLO<span>HUB</span></p>
+      <p class="small claim">
+        Testata editoriale indipendente dedicata al mondo NoLo: dealcolati,
+        proxy, fermentati, botanici. Bere meno, bere meglio.
+      </p>
+    </div>
+    <nav aria-label="Navigazione footer">
+      <ul>
+        <li><a class="mono" href="/journal">Journal</a></li>
+        <li><a class="mono" href="/database">Database</a></li>
+        <li><a class="mono" href="/newsletter">Newsletter</a></li>
+        <li><a class="mono" href="/about">About</a></li>
+      </ul>
+    </nav>
+    <div class="legal">
+      <p class="mono legal-title">Trasparenza</p>
+      <p class="small">
+        Nolo Hub impiega sistemi di AI a supporto della redazione, in
+        conformità all'Art. 50 dell'AI Act. Ogni contenuto firmato e ogni
+        voto sono di origine umana e passano da approvazione editoriale.
+      </p>
+    </div>
+  </div>
+  <div class="wrap colophon mono">
+    © {year} Nolo Hub · Tutti i diritti riservati
+  </div>
+</footer>
+
+<style>
+  footer { border-top: var(--nv-border); }
+
+  .grid {
+    display: grid;
+    grid-template-columns: 1.4fr 0.8fr 1.2fr;
+    gap: 40px;
+    padding-block: 56px 40px;
+  }
+  @media (max-width: 760px) {
+    .grid { grid-template-columns: 1fr; gap: 28px; }
+  }
+
+  .logo {
+    font-weight: 900;
+    font-size: 26px;
+    letter-spacing: -0.03em;
+    line-height: 1;
+    margin-bottom: 14px;
+  }
+  .logo span { color: var(--nv-orange); }
+
+  .claim { opacity: 0.85; max-width: 38ch; }
+
+  nav ul { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+  nav a { text-decoration: none; font-size: 12px; }
+  nav a:hover { color: var(--nv-orange); }
+
+  .legal-title { color: var(--nv-orange); margin-bottom: 10px; }
+  .legal .small { opacity: 0.8; }
+
+  .colophon {
+    border-top: 2px solid var(--nv-line-cream);
+    padding-block: 16px;
+    font-size: 11px;
+    opacity: 0.7;
+  }
+</style>

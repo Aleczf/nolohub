@@ -1,0 +1,146 @@
+---
+import Base from '../layouts/Base.astro';
+import ArticoloCard from '../components/ArticoloCard.astro';
+import SchedaCard from '../components/SchedaCard.astro';
+import NewsletterCTA from '../components/NewsletterCTA.astro';
+import { getArticoli, getSchede } from '../lib/db';
+
+const articoli = await getArticoli();
+const schede = await getSchede();
+
+const [primo, ...altri] = articoli;
+const selezione = schede.filter((s) => s.score !== null).slice(0, 3);
+const totali = schede.length;
+---
+
+<Base
+  title="Bere meno, bere meglio"
+  description="Nolo Hub è la testata editoriale italiana dedicata al mondo NoLo: dealcolati, proxy, kombucha, fermentati e botanici, con schede tecniche e voti da degustazione umana."
+>
+  <!-- HERO: la tesi -->
+  <section class="section hero">
+    <div class="wrap">
+      <p class="kick">Testata editoriale · NoLo</p>
+      <h1 class="t-hero">
+        Bere meno,<br /><span class="accent">bere meglio.</span>
+      </h1>
+      <p class="lead">
+        Il mondo no/low alcohol sta costruendo il proprio linguaggio: proxy,
+        fermentati, dealcolati, botanici. Nolo Hub lo racconta con schede
+        tecniche, recensioni firmate e un voto che nasce sempre da una
+        degustazione umana.
+      </p>
+      <div class="hero-actions">
+        <a class="btn" href="/database">Esplora il database</a>
+        <a class="mono hero-link" href="/journal">Leggi il Journal</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- JOURNAL: ultimi articoli -->
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 class="t-md">Dal Journal</h2>
+        <a class="mono see-all" href="/journal">Tutti gli articoli</a>
+      </div>
+      {primo && <ArticoloCard articolo={primo} featured />}
+      <div class="journal-grid">
+        {altri.slice(0, 2).map((a) => <ArticoloCard articolo={a} />)}
+      </div>
+    </div>
+  </section>
+
+  <!-- DATABASE: inversione cream-on-dark -->
+  <section class="section bg-ink">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <h2 class="t-md">Dal Database</h2>
+          <p class="mono db-count">{totali} bevande catalogate</p>
+        </div>
+        <a class="mono see-all" href="/database">Tutte le schede</a>
+      </div>
+      <div class="db-grid">
+        {selezione.map((s) => <SchedaCard scheda={s} />)}
+      </div>
+    </div>
+  </section>
+
+  <NewsletterCTA />
+
+  <!-- ABOUT breve -->
+  <section class="section">
+    <div class="wrap about">
+      <p class="kick">Il metodo</p>
+      <h2 class="t-lg">Una scheda la scrive chiunque.<br />Il voto no.</h2>
+      <p class="lead">
+        Ogni bevanda passa da una degustazione condotta con formazione da
+        sommelier. Le schede riportano ciò che altrove non si trova — shelf
+        life, body compensation, fonte dei dati — e il punteggio da 60 a 100
+        è, per costruzione, un giudizio umano.
+      </p>
+      <a class="mono hero-link" href="/about">Come lavora Nolo Hub</a>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .hero { padding-block: clamp(64px, 10vw, 128px); }
+  .hero h1 { margin-block: 20px 24px; }
+  .accent { color: var(--nv-orange); }
+
+  .hero-actions {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    margin-top: 32px;
+    flex-wrap: wrap;
+  }
+
+  .hero-link {
+    text-decoration: none;
+    border-bottom: 2px solid var(--nv-orange);
+    padding-bottom: 3px;
+  }
+  .hero-link:hover { color: var(--nv-orange); }
+
+  .section-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 20px;
+    margin-bottom: 28px;
+    flex-wrap: wrap;
+  }
+
+  .see-all {
+    text-decoration: none;
+    border-bottom: 2px solid var(--nv-orange);
+    padding-bottom: 2px;
+  }
+  .see-all:hover { color: var(--nv-orange); }
+
+  .journal-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0 48px;
+  }
+  @media (max-width: 760px) {
+    .journal-grid { grid-template-columns: 1fr; }
+  }
+
+  .db-count { color: var(--nv-orange); margin-top: 8px; }
+
+  .db-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+  }
+  @media (max-width: 900px) {
+    .db-grid { grid-template-columns: 1fr; }
+  }
+
+  .about h2 { margin-block: 16px 20px; }
+  .about .hero-link { display: inline-block; margin-top: 24px; }
+</style>

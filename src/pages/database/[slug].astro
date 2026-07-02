@@ -1,0 +1,181 @@
+---
+import Base from '../../layouts/Base.astro';
+import Score from '../../components/Score.astro';
+import SchedaCard from '../../components/SchedaCard.astro';
+import { getSchede } from '../../lib/db';
+import {
+  CATEGORY_LABEL,
+  ORIGIN_LABEL,
+  FORMAT_LABEL,
+  formatAbv,
+  formatPrezzo,
+  formatDate,
+} from '../../lib/format';
+
+export async function getStaticPaths() {
+  const schede = await getSchede();
+  return schede.map((scheda) => ({
+    params: { slug: scheda.slug },
+    props: { scheda },
+  }));
+}
+
+const { scheda } = Astro.props;
+const tutte = await getSchede();
+const simili = tutte
+  .filter((s) => s.slug !== scheda.slug && s.category === scheda.category)
+  .slice(0, 2);
+---
+
+<Base
+  title={`${scheda.nome} · ${scheda.produttore}`}
+  description={scheda.profilo}
+>
+  <article class="section">
+    <div class="wrap">
+      <div class="testata">
+        <div>
+          <div class="chips">
+            <span class="tag">{CATEGORY_LABEL[scheda.category]}</span>
+            <span class="tag">{ORIGIN_LABEL[scheda.origin_type]}</span>
+            <span class="tag">{FORMAT_LABEL[scheda.format]}</span>
+          </div>
+          <h1 class="t-xl">{scheda.nome}</h1>
+          <p class="lead produttore">{scheda.produttore}</p>
+        </div>
+        <Score score={scheda.score} size="lg" />
+      </div>
+
+      <div class="rule"></div>
+
+      <div class="corpo">
+        <div class="testo">
+          <section>
+            <h2 class="mono sez">Profilo</h2>
+            <p>{scheda.profilo}</p>
+          </section>
+
+          <section>
+            <h2 class="mono sez">Body compensation</h2>
+            <p>{scheda.body_compensation}</p>
+          </section>
+
+          <section>
+            <h2 class="mono sez">Shelf life</h2>
+            <p>{scheda.shelf_life}</p>
+          </section>
+
+          {
+            scheda.tasting_note && (
+              <section class="nota">
+                <h2 class="mono sez">Nota di degustazione</h2>
+                <p>{scheda.tasting_note}</p>
+              </section>
+            )
+          }
+
+          {
+            scheda.abbinamenti.length > 0 && (
+              <section>
+                <h2 class="mono sez">Abbinamenti</h2>
+                <ul>
+                  {scheda.abbinamenti.map((a) => (
+                    <li>{a}</li>
+                  ))}
+                </ul>
+              </section>
+            )
+          }
+        </div>
+
+        <aside class="dati">
+          <dl>
+            <div><dt class="mono">Gradazione</dt><dd>{formatAbv(scheda.abv)}</dd></div>
+            <div><dt class="mono">Prezzo indicativo</dt><dd>{formatPrezzo(scheda.prezzo_eur)}</dd></div>
+            <div><dt class="mono">Pubblicata</dt><dd>{formatDate(scheda.published_at)}</dd></div>
+            <div><dt class="mono">Fonte dati</dt><dd class="small">{scheda.fonte}</dd></div>
+          </dl>
+          <p class="mono nota-voto">
+            Il voto nasce da una degustazione umana. Nessun sistema
+            automatico può generarlo.
+          </p>
+        </aside>
+      </div>
+    </div>
+  </article>
+
+  {
+    simili.length > 0 && (
+      <section class="section bg-ink">
+        <div class="wrap">
+          <h2 class="t-md simili-title">Nella stessa categoria</h2>
+          <div class="simili-grid">
+            {simili.map((s) => (
+              <SchedaCard scheda={s} />
+            ))}
+          </div>
+        </div>
+      </section>
+    )
+  }
+</Base>
+
+<style>
+  .testata {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 32px;
+    margin-bottom: 32px;
+    flex-wrap: wrap;
+  }
+
+  .chips { margin-bottom: 18px; }
+  h1 { margin-bottom: 12px; }
+  .produttore { opacity: 0.8; }
+
+  .corpo {
+    display: grid;
+    grid-template-columns: 1.6fr 1fr;
+    gap: 56px;
+    margin-top: 40px;
+  }
+  @media (max-width: 860px) {
+    .corpo { grid-template-columns: 1fr; gap: 36px; }
+  }
+
+  .testo section { margin-bottom: 32px; }
+  .testo p, .testo li { font-size: 18px; line-height: 1.6; max-width: 62ch; }
+  .testo ul { padding-left: 20px; }
+
+  .sez { color: var(--nv-orange); margin-bottom: 10px; }
+
+  .nota {
+    border-left: 4px solid var(--nv-orange);
+    padding-left: 18px;
+  }
+
+  .dati dl { display: flex; flex-direction: column; gap: 18px; }
+  .dati dt { font-size: 10px; opacity: 0.65; margin-bottom: 4px; }
+  .dati dd { font-weight: 700; font-size: 18px; }
+  .dati { border: var(--nv-border); border-radius: var(--nv-radius); padding: 24px; height: fit-content; }
+
+  .nota-voto {
+    margin-top: 24px;
+    padding-top: 18px;
+    border-top: 2px solid var(--nv-line-soft);
+    font-size: 10px;
+    opacity: 0.75;
+    line-height: 1.6;
+  }
+
+  .simili-title { margin-bottom: 24px; }
+  .simili-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+  }
+  @media (max-width: 820px) {
+    .simili-grid { grid-template-columns: 1fr; }
+  }
+</style>

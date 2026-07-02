@@ -1,0 +1,44 @@
+---
+import type { Articolo } from '../lib/schemas';
+import { formatDate } from '../lib/format';
+
+interface Props {
+  articolo: Articolo;
+  featured?: boolean;
+}
+const { articolo, featured = false } = Astro.props;
+---
+
+<article class:list={['articolo-card', { featured }]}>
+  <p class="mono data">{formatDate(articolo.published_at)}</p>
+  <h3 class:list={[featured ? 't-lg' : undefined]}>
+    <a href={`/journal/${articolo.slug}`}>{articolo.titolo}</a>
+  </h3>
+  <p class:list={[featured ? 'lead' : 'small', 'occhiello']}>
+    {articolo.occhiello}
+  </p>
+  <p class="mono firma">di {articolo.autore}</p>
+</article>
+
+<style>
+  .articolo-card {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding-block: 24px;
+    border-top: 2px solid var(--nv-line-soft);
+  }
+  :global(.bg-ink) .articolo-card { border-top-color: var(--nv-line-cream); }
+
+  .featured { border-top: none; padding-top: 0; }
+
+  .data { color: var(--nv-orange); }
+
+  h3 { font-size: 26px; }
+  h3 a { text-decoration: none; }
+  h3 a:hover { color: var(--nv-orange); }
+
+  .occhiello { opacity: 0.9; max-width: 60ch; }
+
+  .firma { opacity: 0.7; font-size: 11px; }
+</style>

@@ -1,0 +1,167 @@
+/* ============================================================
+   NOLO HUB — colors_and_type.css
+   Design system unico. Ogni colore passa dai token --nv-*.
+   Regole non negoziabili:
+   - niente ombre, niente gradienti, niente blur
+   - border-radius massimo 4px
+   - niente emoji nell'interfaccia
+   - inversione ammessa: cream-on-dark (mai scuro su scuro)
+   ============================================================ */
+
+:root {
+  /* --- palette --- */
+  --nv-ink:    #16130F;
+  --nv-paper:  #F2ECE1;
+  --nv-orange: #E1603A;
+  --nv-tan:    #B6A283;
+  --nv-blue:   #6C8AC9;
+  --nv-pink:   #C5588E;
+  --nv-teal:   #2E7E6F;
+
+  /* --- derivati (sempre dai token sopra) --- */
+  --nv-line:       var(--nv-ink);
+  --nv-line-soft:  rgba(22, 19, 15, 0.28);
+  --nv-line-cream: rgba(242, 236, 225, 0.45);
+  --nv-muted:      rgba(22, 19, 15, 0.68);
+  --nv-muted-cream: rgba(242, 236, 225, 0.75);
+
+  /* --- tipografia --- */
+  --nv-font-display: 'Archivo', system-ui, sans-serif;
+  --nv-font-mono: 'Space Mono', ui-monospace, monospace;
+
+  /* scala: salti netti, niente gradazioni timide */
+  --nv-t-hero: clamp(44px, 8vw, 104px);
+  --nv-t-xl:   clamp(36px, 6vw, 72px);
+  --nv-t-lg:   clamp(28px, 4.5vw, 52px);
+  --nv-t-md:   clamp(22px, 3vw, 34px);
+  --nv-t-body: 17px;
+  --nv-t-cap:  12px;
+
+  /* --- layout --- */
+  --nv-max: 1200px;
+  --nv-gutter: clamp(20px, 4vw, 56px);
+  --nv-radius: 4px;
+  --nv-border: 2px solid var(--nv-line);
+}
+
+/* ---------- reset essenziale ---------- */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+}
+
+body {
+  background: var(--nv-paper);
+  color: var(--nv-ink);
+  font-family: var(--nv-font-display);
+  font-size: var(--nv-t-body);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+img { display: block; max-width: 100%; }
+
+a { color: inherit; }
+a:focus-visible,
+button:focus-visible,
+input:focus-visible {
+  outline: 3px solid var(--nv-orange);
+  outline-offset: 2px;
+}
+
+/* ---------- tipografia ---------- */
+h1, h2, h3 {
+  font-weight: 900;
+  line-height: 0.98;
+  letter-spacing: -0.02em;
+}
+
+.t-hero { font-size: var(--nv-t-hero); }
+.t-xl   { font-size: var(--nv-t-xl); }
+.t-lg   { font-size: var(--nv-t-lg); }
+.t-md   { font-size: var(--nv-t-md); }
+
+.lead {
+  font-size: clamp(18px, 2vw, 23px);
+  line-height: 1.42;
+  font-weight: 500;
+  max-width: 62ch;
+}
+
+.small { font-size: 15px; line-height: 1.5; font-weight: 500; }
+
+.mono {
+  font-family: var(--nv-font-mono);
+  font-size: var(--nv-t-cap);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.kick {
+  font-family: var(--nv-font-mono);
+  font-size: 13px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  opacity: 0.8;
+}
+
+/* ---------- superfici ---------- */
+.bg-ink   { background: var(--nv-ink);   color: var(--nv-paper); }
+.bg-paper { background: var(--nv-paper); color: var(--nv-ink); }
+.bg-orange{ background: var(--nv-orange);color: var(--nv-ink); }
+.bg-teal  { background: var(--nv-teal);  color: var(--nv-paper); }
+
+.bg-ink .rule  { background: var(--nv-line-cream); }
+.rule { height: 2px; background: var(--nv-line-soft); width: 100%; }
+
+/* ---------- struttura ---------- */
+.wrap {
+  max-width: var(--nv-max);
+  margin-inline: auto;
+  padding-inline: var(--nv-gutter);
+}
+
+.section { padding-block: clamp(48px, 8vw, 96px); }
+
+/* ---------- componenti base ---------- */
+.card {
+  border: var(--nv-border);
+  border-radius: var(--nv-radius);
+  padding: 20px;
+  background: transparent;
+}
+.bg-ink .card { border-color: var(--nv-line-cream); }
+
+.tag {
+  display: inline-block;
+  font-family: var(--nv-font-mono);
+  font-size: 11px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  border: 2px solid currentColor;
+  border-radius: var(--nv-radius);
+  padding: 4px 9px;
+}
+
+.btn {
+  display: inline-block;
+  font-family: var(--nv-font-mono);
+  font-size: 13px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  font-weight: 700;
+  border: var(--nv-border);
+  border-radius: var(--nv-radius);
+  background: var(--nv-orange);
+  color: var(--nv-ink);
+  padding: 12px 22px;
+  text-decoration: none;
+  cursor: pointer;
+}
+.btn:hover { background: var(--nv-ink); color: var(--nv-paper); }
+.bg-ink .btn:hover { background: var(--nv-paper); color: var(--nv-ink); border-color: var(--nv-paper); }
+
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }

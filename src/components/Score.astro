@@ -1,0 +1,60 @@
+---
+/**
+ * Il voto è l'elemento firma del sito: quadrato pieno, cifra grande,
+ * etichetta mono. Nasce sempre da una degustazione umana — quando la
+ * scheda è pubblicata prima del voto, lo stato lo dice esplicitamente.
+ * Nessuna label tipo "pick": la denominazione è ancora da decidere.
+ */
+interface Props {
+  score: number | null;
+  size?: 'sm' | 'lg';
+}
+const { score, size = 'sm' } = Astro.props;
+---
+
+{
+  score !== null ? (
+    <div class:list={['score', size]}>
+      <span class="value">{score}</span>
+      <span class="label mono">/ 100 · voto umano</span>
+    </div>
+  ) : (
+    <div class:list={['score', 'pending', size]}>
+      <span class="label mono">In degustazione</span>
+    </div>
+  )
+}
+
+<style>
+  .score {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    background: var(--nv-orange);
+    color: var(--nv-ink);
+    border: var(--nv-border);
+    border-radius: var(--nv-radius);
+    padding: 10px 14px;
+    text-align: center;
+  }
+
+  .score.pending {
+    background: transparent;
+    color: inherit;
+    border-style: dashed;
+  }
+
+  .value {
+    font-weight: 900;
+    font-size: 34px;
+    line-height: 1;
+    letter-spacing: -0.02em;
+  }
+  .lg .value { font-size: 64px; }
+
+  .label { font-size: 10px; opacity: 0.85; }
+  .lg .label { font-size: 12px; }
+  .lg { padding: 18px 24px; }
+</style>
