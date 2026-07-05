@@ -18,8 +18,16 @@
 
 import { anthropic } from '@ai-sdk/anthropic';
 import { openai } from '@ai-sdk/openai';
-import { google } from '@ai-sdk/google';
+import { createGoogleGenerativeAI } from '@ai-sdk/google';
 import type { LanguageModel } from 'ai';
+
+// L'SDK @ai-sdk/google cerca di default GOOGLE_GENERATIVE_AI_API_KEY. Su
+// Vercel la chiave è stata salvata come GOOGLE_GEMINI_KEY (nome scelto in
+// console): la passiamo esplicitamente invece di rinominare la env var,
+// con fallback al nome standard se un giorno verrà aggiunta con quello.
+const google = createGoogleGenerativeAI({
+  apiKey: process.env.GOOGLE_GEMINI_KEY ?? process.env.GOOGLE_GENERATIVE_AI_API_KEY,
+});
 
 export type Tier = 'bulk' | 'medium' | 'critical';
 
