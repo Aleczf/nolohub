@@ -17,6 +17,8 @@ const year = new Date().getFullYear();
         <li><a class="mono" href="/database">Database</a></li>
         <li><a class="mono" href="/newsletter">Newsletter</a></li>
         <li><a class="mono" href="/about">About</a></li>
+        <li><a class="mono" href="/manifesto">Manifesto</a></li>
+        <li><a class="mono" href="/metodo">Metodo e trasparenza</a></li>
       </ul>
     </nav>
     <div class="legal">
@@ -25,6 +27,7 @@ const year = new Date().getFullYear();
         Nolo Hub impiega sistemi di AI a supporto della redazione, in
         conformità all'Art. 50 dell'AI Act. Ogni contenuto firmato e ogni
         voto sono di origine umana e passano da approvazione editoriale.
+        <a class="link-metodo" href="/metodo">Leggi il metodo completo →</a>
       </p>
     </div>
   </div>
@@ -63,6 +66,18 @@ const year = new Date().getFullYear();
 
   .legal-title { color: var(--nv-orange); margin-bottom: 10px; }
   .legal .small { opacity: 0.8; }
+  .link-metodo {
+    display: inline-block;
+    margin-top: 8px;
+    opacity: 1;
+    font-family: var(--nv-font-mono);
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    text-decoration-color: var(--nv-orange);
+    text-decoration-thickness: 2px;
+  }
+  .link-metodo:hover { color: var(--nv-orange); }
 
   .colophon {
     border-top: 2px solid var(--nv-line-cream);

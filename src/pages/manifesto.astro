@@ -1,0 +1,102 @@
+---
+import Base from '../layouts/Base.astro';
+---
+
+<Base
+  title="Manifesto"
+  description="Perché esiste Nolo Hub, cosa pensiamo del NoLo e cosa non saremo mai. Il testo identitario della testata."
+>
+  <section class="section">
+    <div class="wrap narrow">
+      <p class="kick">Manifesto</p>
+      <h1 class="t-xl">Il Manifesto</h1>
+
+      <div class="blocco">
+        <h2 class="mono sez">Perché Nolo Hub</h2>
+        <p>
+          In Italia si è iniziato a produrre vino dealcolato a gennaio 2026.
+          Nei ristoranti compaiono le prime carte senza gradazione, nei
+          laboratori artigianali si fermenta tè, frutta e botaniche del
+          territorio, e nei listini dei grandi gruppi le versioni 0.0 non
+          sono più una curiosità. È nata una categoria. Quello che ancora
+          manca è il luogo dove questa categoria viene raccontata, misurata e
+          giudicata con serietà.
+        </p>
+        <p>
+          Nolo Hub esiste per questo. È una testata editoriale indipendente
+          dedicata al beverage no e low alcohol di qualità: vini dealcolati,
+          birre e spiriti analcolici, proxy, fermentati artigianali, succhi
+          di metodo. Un giornale, un database e una newsletter. Niente
+          altro.
+        </p>
+      </div>
+
+      <div class="blocco">
+        <h2 class="mono sez">Cosa pensiamo</h2>
+        <p>
+          <strong>Il NoLo è una questione di gusto, non di rinuncia.</strong>
+          Le bevande di cui ci occupiamo non chiedono scusa per ciò che non
+          contengono. Le migliori reggono il confronto con il vino e con la
+          miscelazione per complessità, tecnica e legame con il territorio.
+          Le peggiori no — e lo scriviamo.
+        </p>
+        <p>
+          <strong>Gli adiacenti valgono quanto gli analoghi.</strong> Un
+          kombucha ben fatto non è un ripiego rispetto a un vino dealcolato:
+          è un'altra cosa, con una propria grammatica. Nolo Hub tratta le due
+          famiglie con pari dignità e con criteri distinti, perché giudicare
+          un fermentato con i parametri di uno spumante è un errore di
+          metodo prima che di palato.
+        </p>
+        <p>
+          <strong>La categoria merita critica, non solo entusiasmo.</strong>
+          Intorno al NoLo c'è già chi celebra e chi milita. Manca chi
+          assaggia tutto, ordina, confronta e mette un numero sotto la
+          propria firma. È il ruolo che scegliamo — sapendo che un giudizio
+          vale qualcosa solo se può essere anche negativo.
+        </p>
+        <p>
+          <strong>Bere meno, bere meglio.</strong> Non è uno slogan
+          salutista: è un criterio di selezione. Non diremo mai a nessuno
+          quanto bere. Diciamo cosa vale la pena bere.
+        </p>
+      </div>
+
+      <div class="blocco">
+        <h2 class="mono sez">Come lo facciamo</h2>
+        <p>
+          Ogni punteggio pubblicato su Nolo Hub nasce da una degustazione
+          reale, condotta da un sommelier certificato, e da nessun'altra
+          fonte. Il giudizio non si compra, non si delega e non si genera:
+          le regole complete — su degustazioni, campioni, sponsor e uso
+          dell'intelligenza artificiale — sono pubbliche nella pagina
+          <a href="/metodo">Metodo e trasparenza</a>.
+        </p>
+      </div>
+
+      <div class="blocco">
+        <h2 class="mono sez">Cosa non siamo</h2>
+        <p>
+          Nolo Hub non vende bottiglie e non le venderà: chi giudica non può
+          stare alla cassa. Non pubblica classifiche a pagamento. Non fa
+          marketing per nessuno, nemmeno per la categoria di cui si occupa:
+          se un'annata di dealcolati italiani sarà deludente, lo si leggerà
+          qui per primo.
+        </p>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .narrow { max-width: 780px; }
+
+  h1 { margin-block: 16px 40px; }
+
+  .blocco { margin-bottom: 36px; }
+  .blocco p { font-size: 18px; line-height: 1.65; }
+  .blocco p + p { margin-top: 18px; }
+  .blocco a { text-decoration-color: var(--nv-orange); text-decoration-thickness: 2px; }
+
+  .sez { color: var(--nv-orange); margin-bottom: 10px; }
+</style>
