@@ -1,0 +1,268 @@
+---
+// Nolo Hub — src/pages/console.astro
+// Console di degustazione. Shell statica: nessun dato in build, tutto via
+// fetch autenticato verso /api/editor. Non linkata dalla navigazione,
+// noindex. Inversione cream-on-dark: è una superficie operativa, come
+// la sezione Database.
+---
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Console — Nolo Hub</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800;900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+  <style>
+    :root{
+      --nv-ink:#16130F; --nv-paper:#F2ECE1; --nv-orange:#E1603A;
+      --nv-tan:#B6A283; --nv-teal:#2E7E6F; --nv-pink:#C5588E;
+      --line:rgba(242,236,225,.45);
+    }
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{background:var(--nv-ink);color:var(--nv-paper);
+      font-family:'Archivo',system-ui,sans-serif;min-height:100dvh;padding:20px 16px 60px}
+    .mono{font-family:'Space Mono',monospace}
+    header{display:flex;justify-content:space-between;align-items:baseline;
+      border-bottom:2px solid var(--line);padding-bottom:14px;margin-bottom:22px}
+    header h1{font-weight:900;font-size:22px;letter-spacing:-.01em}
+    header .k{font-family:'Space Mono',monospace;font-size:11px;letter-spacing:.18em;
+      text-transform:uppercase;color:var(--nv-orange)}
+    section{border:2px solid var(--line);padding:16px;margin-bottom:18px;max-width:560px}
+    section h2{font-family:'Space Mono',monospace;font-size:12px;letter-spacing:.18em;
+      text-transform:uppercase;margin-bottom:14px;color:var(--nv-tan)}
+    label{display:block;font-family:'Space Mono',monospace;font-size:11px;
+      letter-spacing:.12em;text-transform:uppercase;margin:12px 0 6px;opacity:.8}
+    input,select,textarea{width:100%;background:transparent;color:var(--nv-paper);
+      border:2px solid var(--line);padding:10px 12px;font-family:'Archivo',sans-serif;
+      font-size:16px;border-radius:0}
+    input:focus,select:focus,textarea:focus{outline:none;border-color:var(--nv-orange)}
+    select option{background:var(--nv-ink)}
+    textarea{min-height:88px;resize:vertical}
+    /* score: il numero è il protagonista */
+    #score{font-family:'Space Mono',monospace;font-weight:700;font-size:44px;
+      text-align:center;padding:6px;letter-spacing:.02em}
+    .seg{display:flex;gap:8px;flex-wrap:wrap}
+    .seg button{flex:1;min-width:120px;background:transparent;color:var(--nv-paper);
+      border:2px solid var(--line);padding:10px 8px;font-family:'Space Mono',monospace;
+      font-size:11px;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;border-radius:0}
+    .seg button.on{background:var(--nv-paper);color:var(--nv-ink);border-color:var(--nv-paper)}
+    .act{margin-top:16px;width:100%;background:var(--nv-orange);color:var(--nv-ink);
+      border:2px solid var(--nv-orange);padding:14px;font-weight:800;font-size:16px;
+      letter-spacing:.02em;cursor:pointer;border-radius:0}
+    .act.ghost{background:transparent;color:var(--nv-paper);border-color:var(--line)}
+    .act:disabled{opacity:.4;cursor:not-allowed}
+    .msg{font-family:'Space Mono',monospace;font-size:12px;margin-top:12px;
+      padding:10px 12px;border:2px solid var(--line);display:none;white-space:pre-wrap}
+    .msg.ok{display:block;border-color:var(--nv-teal);color:var(--nv-teal)}
+    .msg.err{display:block;border-color:var(--nv-pink);color:var(--nv-pink)}
+    .row{display:flex;gap:10px}.row>*{flex:1}
+    .draft{border:2px solid var(--line);padding:12px;margin-bottom:10px}
+    .draft .n{font-weight:800;font-size:16px}
+    .draft .m{font-family:'Space Mono',monospace;font-size:11px;opacity:.75;margin-top:4px}
+    .draft .a{display:flex;gap:8px;margin-top:10px}
+    .draft .a button{flex:1;background:transparent;color:var(--nv-paper);
+      border:2px solid var(--line);padding:8px;font-family:'Space Mono',monospace;
+      font-size:11px;letter-spacing:.06em;text-transform:uppercase;cursor:pointer;border-radius:0}
+    #confirm{display:none}
+    #confirm .big{font-family:'Space Mono',monospace;font-weight:700;font-size:64px;
+      color:var(--nv-orange);text-align:center;margin:10px 0}
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Nolo Hub</h1>
+    <span class="k">Console di degustazione</span>
+  </header>
+
+  <!-- AUTH -->
+  <section id="auth">
+    <h2>Chiave editore</h2>
+    <label for="token">EDITOR_TOKEN</label>
+    <input id="token" type="password" autocomplete="off" />
+    <button class="act" id="enter">Entra</button>
+    <div class="msg" id="auth-msg"></div>
+  </section>
+
+  <!-- DEGUSTAZIONE -->
+  <section id="tasting" style="display:none">
+    <h2>Degustazione</h2>
+    <label for="product">Prodotto</label>
+    <select id="product"></select>
+
+    <label for="score">Punteggio (60–100)</label>
+    <input id="score" type="number" min="60" max="100" inputmode="numeric" placeholder="—" />
+
+    <label>Origine del campione</label>
+    <div class="seg" id="origin">
+      <button data-v="acquistato">Acquistato</button>
+      <button data-v="campione_produttore">Campione</button>
+      <button data-v="degustazione_evento">Evento</button>
+    </div>
+
+    <div class="row">
+      <div>
+        <label for="tasted">Data degustazione</label>
+        <input id="tasted" type="date" />
+      </div>
+    </div>
+
+    <label for="serving">Condizioni di servizio</label>
+    <input id="serving" type="text" placeholder="es. 8 °C, calice tulipano" />
+
+    <label for="notes">Note di degustazione</label>
+    <textarea id="notes"></textarea>
+
+    <button class="act" id="record">Registra il giudizio</button>
+    <div class="msg" id="tasting-msg"></div>
+  </section>
+
+  <!-- CONFERMA PUBBLICAZIONE: secondo atto, deliberatamente separato -->
+  <section id="confirm">
+    <h2>Secondo atto — pubblicazione</h2>
+    <p style="font-size:15px;line-height:1.4">Il giudizio è registrato ma non visibile.
+      Una volta pubblicato non si ritira: si potrà solo affiancare una nuova degustazione.</p>
+    <div class="big" id="confirm-score"></div>
+    <button class="act" id="publish">Pubblica</button>
+    <button class="act ghost" id="later">Lascio in sospeso</button>
+    <div class="msg" id="confirm-msg"></div>
+  </section>
+
+  <!-- GATE 1 -->
+  <section id="gate" style="display:none">
+    <h2>Bozze in attesa — Gate 1</h2>
+    <div id="drafts"></div>
+  </section>
+
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  let TOKEN = sessionStorage.getItem('nv_editor_token') || '';
+  let sampleOrigin = null;
+  let pendingTastingId = null;
+
+  async function api(action, payload = {}) {
+    const r = await fetch('/api/editor', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', authorization: 'Bearer ' + TOKEN },
+      body: JSON.stringify({ action, payload }),
+    });
+    const data = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(data.error || ('HTTP ' + r.status));
+    return data;
+  }
+
+  function say(id, text, ok) {
+    const el = $(id);
+    el.textContent = text;
+    el.className = 'msg ' + (ok ? 'ok' : 'err');
+  }
+
+  async function boot() {
+    const [published, drafts] = await Promise.all([api('list_published'), api('list_drafts')]);
+    const sel = $('product');
+    sel.innerHTML = '';
+    for (const p of published) {
+      const o = document.createElement('option');
+      o.value = p.id;
+      o.textContent = `${p.name} — ${p.producer}` + (p.current_score ? ` (attuale: ${p.current_score})` : '');
+      sel.appendChild(o);
+    }
+    const box = $('drafts');
+    box.innerHTML = drafts.length ? '' : '<p class="mono" style="font-size:12px;opacity:.7">Nessuna bozza in coda.</p>';
+    for (const d of drafts) {
+      const div = document.createElement('div');
+      div.className = 'draft';
+      const verified = d.abv_source && d.abv_verified_at;
+      div.innerHTML =
+        `<div class="n">${d.name}</div>` +
+        `<div class="m">${d.category} · ABV ${d.abv_percent}% · ${verified ? 'fonte verificata' : 'FONTE DA VERIFICARE'}</div>` +
+        `<div class="a"></div>`;
+      const a = div.querySelector('.a');
+      if (!verified) {
+        const b = document.createElement('button');
+        b.textContent = 'Verifica ABV';
+        b.onclick = async () => {
+          const source = prompt('Fonte del dato ABV (URL o riferimento):', d.abv_source || '');
+          if (!source) return;
+          try { await api('verify_abv', { product_id: d.id, source }); boot(); }
+          catch (e) { alert(e.message); }
+        };
+        a.appendChild(b);
+      } else {
+        const b = document.createElement('button');
+        b.textContent = 'Pubblica scheda';
+        b.onclick = async () => {
+          try { await api('publish_product', { product_id: d.id }); boot(); }
+          catch (e) { alert(e.message); }
+        };
+        a.appendChild(b);
+      }
+      box.appendChild(div);
+    }
+    $('auth').style.display = 'none';
+    $('tasting').style.display = 'block';
+    $('gate').style.display = 'block';
+  }
+
+  $('enter').onclick = async () => {
+    TOKEN = $('token').value.trim();
+    try {
+      await api('list_drafts');
+      sessionStorage.setItem('nv_editor_token', TOKEN);
+      boot();
+    } catch (e) { say('auth-msg', e.message, false); }
+  };
+
+  for (const b of document.querySelectorAll('#origin button')) {
+    b.onclick = () => {
+      sampleOrigin = b.dataset.v;
+      document.querySelectorAll('#origin button').forEach((x) => x.classList.toggle('on', x === b));
+    };
+  }
+
+  $('tasted').value = new Date().toISOString().slice(0, 10);
+
+  $('record').onclick = async () => {
+    const payload = {
+      product_id: $('product').value,
+      score: Number($('score').value),
+      tasted_at: $('tasted').value,
+      sample_origin: sampleOrigin,
+      serving_notes: $('serving').value || undefined,
+      tasting_notes: $('notes').value || undefined,
+    };
+    if (!payload.sample_origin) return say('tasting-msg', 'Origine del campione obbligatoria.', false);
+    try {
+      const r = await api('record_tasting', payload);
+      pendingTastingId = r.tasting_id;
+      $('confirm-score').textContent = String(payload.score);
+      $('confirm').style.display = 'block';
+      say('tasting-msg', 'Registrato (non pubblicato): ' + r.tasting_id, true);
+      $('confirm').scrollIntoView({ behavior: 'smooth' });
+    } catch (e) { say('tasting-msg', e.message, false); }
+  };
+
+  $('publish').onclick = async () => {
+    if (!pendingTastingId) return;
+    try {
+      await api('publish_tasting', { tasting_id: pendingTastingId });
+      say('confirm-msg', 'Pubblicato. Il giudizio è in serie storica.', true);
+      pendingTastingId = null;
+      ['score', 'serving', 'notes'].forEach((id) => ($(id).value = ''));
+      setTimeout(() => { $('confirm').style.display = 'none'; boot(); }, 1200);
+    } catch (e) { say('confirm-msg', e.message, false); }
+  };
+
+  $('later').onclick = () => {
+    $('confirm').style.display = 'none';
+    pendingTastingId = null;
+  };
+
+  if (TOKEN) boot().catch(() => { sessionStorage.removeItem('nv_editor_token'); });
+})();
+</script>
+</body>
+</html>
