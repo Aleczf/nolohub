@@ -535,6 +535,48 @@ export const readRepo = {
     return rs.rows;
   },
 
+  /**
+   * Tutti i listing attivi, con il contesto prodotto che serve alla guardia
+   * di match (AG-1b, tranche 3): il cron settimanale fa fan-out su questa
+   * lista invece di una tabella di config separata — `listings.active` È
+   * la watchlist. Aggiungere un URL da monitorare = agentRepo.upsertListing
+   * (già esistente); disattivarlo = UPDATE listings SET active = 0 (nessuna
+   * funzione dedicata ancora: una tantum via console SQL finché non serve
+   * una superficie editoriale).
+   */
+  async listActiveListingsForWatch(): Promise<
+    Array<{
+      product_id: string;
+      product_slug: string;
+      product_name: string;
+      producer_name: string;
+      retailer_slug: string;
+      retailer_name: string;
+      url: string;
+    }>
+  > {
+    const rs = await db().execute(
+      `SELECT l.product_id, p.slug AS product_slug, p.name AS product_name,
+              pr.name AS producer_name, r.slug AS retailer_slug, r.name AS retailer_name,
+              l.url
+         FROM listings l
+         JOIN products  p  ON p.id = l.product_id
+         JOIN producers pr ON pr.id = p.producer_id
+         JOIN retailers r  ON r.id = l.retailer_id
+        WHERE l.active = 1 AND p.status = 'published'
+        ORDER BY l.product_id, r.slug`,
+    );
+    return rs.rows as unknown as Array<{
+      product_id: string;
+      product_slug: string;
+      product_name: string;
+      producer_name: string;
+      retailer_slug: string;
+      retailer_name: string;
+      url: string;
+    }>;
+  },
+
   async getVisibleCorrections(entityType: string, entityId: string) {
     const rs = await db().execute({
       sql: `SELECT field, old_value, new_value, note, corrected_at
